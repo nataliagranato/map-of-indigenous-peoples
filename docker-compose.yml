@@ -3,7 +3,7 @@ services:
     build: .
     image: nataliagranato/map-of-indigenous-peoples:latest
     ports:
-      - "8787:8787"
+      - "${HOST_PORT:-8787}:8787"
     environment:
       PORT: "8787"
       NODE_ENV: production
