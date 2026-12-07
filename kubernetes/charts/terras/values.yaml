@@ -79,16 +79,19 @@ cache:
     size: 1Gi
     storageClass: ""
 
+# O refresh da FUNAI/IBGE bloqueia o event loop; o startupProbe cobre o boot.
 probes:
-  liveness:
-    initialDelaySeconds: 15
-    periodSeconds: 20
-    timeoutSeconds: 5
-    failureThreshold: 3
-  readiness:
-    initialDelaySeconds: 5
+  startup:
     periodSeconds: 10
-    timeoutSeconds: 5
+    timeoutSeconds: 10
+    failureThreshold: 30
+  liveness:
+    periodSeconds: 20
+    timeoutSeconds: 10
+    failureThreshold: 5
+  readiness:
+    periodSeconds: 10
+    timeoutSeconds: 10
     failureThreshold: 3
 
 autoscaling:
