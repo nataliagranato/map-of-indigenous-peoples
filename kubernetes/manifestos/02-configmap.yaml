@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: terras
+  namespace: terras
+  labels:
+    app.kubernetes.io/name: terras
+    app.kubernetes.io/part-of: terras
+data:
+  NODE_ENV: "production"
+  PORT: "8787"
+  # O refresh ao vivo da FUNAI/IBGE usa mais heap que o seed.
+  # Com 512 MB o processo fica abaixo do limite de 1Gi do container.
+  NODE_OPTIONS: "--max-old-space-size=512"

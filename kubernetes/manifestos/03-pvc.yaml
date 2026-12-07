@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: terras-cache
+  namespace: terras
+  labels:
+    app.kubernetes.io/name: terras
+    app.kubernetes.io/part-of: terras
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

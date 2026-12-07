@@ -57,13 +57,15 @@ resources:
     cpu: 50m
     memory: 128Mi
   limits:
-    cpu: 500m
-    memory: 512Mi
+    cpu: 1000m
+    memory: 1Gi
 
 # Variáveis do servidor. PORT precisa casar com service.targetPort.
 env:
   NODE_ENV: production
   PORT: "8787"
+  # O refresh ao vivo da FUNAI/IBGE usa mais heap que o seed.
+  NODE_OPTIONS: "--max-old-space-size=512"
 
 extraEnv: []
 

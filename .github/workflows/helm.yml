@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "charts/**"
+      - "kubernetes/charts/**"
       - ".github/workflows/helm.yml"
   pull_request:
     paths:
-      - "charts/**"
+      - "kubernetes/charts/**"
       - ".github/workflows/helm.yml"
   workflow_dispatch:
 
@@ -26,12 +26,12 @@ jobs:
           version: v3.16.4
 
       - name: Lint
-        run: helm lint charts/terras --strict
+        run: helm lint kubernetes/charts/terras --strict
 
       - name: Renderizar variações
         run: |
-          helm template terras charts/terras > /dev/null
-          helm template terras charts/terras \
+          helm template terras kubernetes/charts/terras > /dev/null
+          helm template terras kubernetes/charts/terras \
             --set ingress.enabled=true \
             --set autoscaling.enabled=true \
             --set cache.persistence.enabled=true \
@@ -41,4 +41,4 @@ jobs:
         run: |
           curl -sSLo kubeconform.tgz https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz
           tar xzf kubeconform.tgz kubeconform
-          helm template terras charts/terras | ./kubeconform -strict -summary -kubernetes-version 1.31.0
+          helm template terras kubernetes/charts/terras | ./kubeconform -strict -summary -kubernetes-version 1.31.0

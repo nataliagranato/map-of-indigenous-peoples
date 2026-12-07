@@ -69,7 +69,7 @@ O CI publica `nataliagranato/map-of-indigenous-peoples` com a tag formada pelos
 ## Kubernetes (Helm)
 
 ```bash
-helm upgrade --install terras charts/terras \
+helm upgrade --install terras kubernetes/charts/terras \
   --namespace terras --create-namespace \
   --set image.tag=<sha-curto>
 
