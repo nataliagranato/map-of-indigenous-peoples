@@ -1,0 +1,17 @@
+.git
+.gitignore
+.github
+node_modules
+dist
+.cache
+server/.cache
+docs
+charts
+images
+docker-compose.yml
+Dockerfile
+.dockerignore
+*.log
+.DS_Store
+.env
+.env.*
