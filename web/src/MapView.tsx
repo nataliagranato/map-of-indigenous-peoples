@@ -9,7 +9,7 @@ type Props = {
 };
 
 const LIGHT =
-  "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+  "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}";
 const SATELLITE =
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 
@@ -36,8 +36,8 @@ export default function MapView({ territorios, selectedId, onSelect }: Props) {
     });
     light.current = L.tileLayer(LIGHT, {
       attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      maxZoom: 19,
+        'Tiles &copy; <a href="https://www.esri.com/">Esri</a> — Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
+      maxZoom: 16,
     }).addTo(instance);
     satellite.current = L.tileLayer(SATELLITE, {
       attribution: "Imagens &copy; Esri, Maxar, Earthstar Geographics",
