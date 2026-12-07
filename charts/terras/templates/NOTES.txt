@@ -1,0 +1,18 @@
+{{ .Chart.Name }} {{ .Chart.Version }} instalado como "{{ .Release.Name }}" em "{{ .Release.Namespace }}".
+
+Imagem: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+Cache persistente: {{ ternary "sim" "não (emptyDir)" .Values.cache.persistence.enabled }}
+
+Acessar localmente:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "terras.fullname" . }} 8787:{{ .Values.service.port }}
+  open http://localhost:8787
+
+{{- if .Values.ingress.enabled }}
+Ingress:
+{{- range .Values.ingress.hosts }}
+  http://{{ .host }}
+{{- end }}
+{{- end }}
+
+Status:
+  kubectl -n {{ .Release.Namespace }} get pods -l app.kubernetes.io/instance={{ .Release.Name }}

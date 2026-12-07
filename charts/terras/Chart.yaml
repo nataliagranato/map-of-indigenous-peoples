@@ -1,0 +1,17 @@
+apiVersion: v2
+name: terras
+description: Explorador dos territórios indígenas do Brasil — API Node.js e interface React servidas pelo mesmo processo.
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - terras
+  - funai
+  - mapa
+  - indigenas
+home: https://github.com/nataliagranato/map-of-indigenous-peoples
+sources:
+  - https://github.com/nataliagranato/map-of-indigenous-peoples
+maintainers:
+  - name: nataliagranato
+    url: https://github.com/nataliagranato

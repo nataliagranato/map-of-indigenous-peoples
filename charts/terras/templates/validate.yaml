@@ -1,0 +1,3 @@
+{{- if and .Values.cache.persistence.enabled .Values.autoscaling.enabled (eq .Values.cache.persistence.accessMode "ReadWriteOnce") -}}
+{{- fail "cache.persistence.accessMode=ReadWriteOnce com autoscaling pode causar conflito de volume entre réplicas; use ReadWriteMany ou desabilite autoscaling" -}}
+{{- end -}}

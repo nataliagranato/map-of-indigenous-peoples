@@ -54,6 +54,33 @@ web/
   src/styles.css
 ```
 
+## Docker
+
+```bash
+docker build -t nataliagranato/map-of-indigenous-peoples:local .
+docker run --rm -p 8787:8787 nataliagranato/map-of-indigenous-peoples:local
+
+HOST_PORT=18787 docker compose up -d --build   # compose
+```
+
+O CI publica `nataliagranato/map-of-indigenous-peoples` com a tag formada pelos
+5 primeiros caracteres do commit e `latest` na branch padrão.
+
+## Kubernetes (Helm)
+
+```bash
+helm upgrade --install terras charts/terras \
+  --namespace terras --create-namespace \
+  --set image.tag=<sha-curto>
+
+kubectl -n terras port-forward svc/terras 8787:80
+```
+
+O chart roda com `readOnlyRootFilesystem`, usuário `1000` e `/tmp` em
+`emptyDir`; só `server/.cache` precisa de escrita. Para manter o cache de 24 h
+entre restarts, ative `cache.persistence.enabled`. Ingress desligado por
+padrão (`ingress.enabled=true` + `ingress.hosts[0].host`).
+
 ## Limitações
 
 As geometrias são simplificadas para visualização. **Limites aproximados — não
