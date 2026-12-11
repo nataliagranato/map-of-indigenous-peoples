@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/') || !startsWith(github.event.head_commit.message, 'chore(k8s): update image tag')
+    if: "${{ github.event_name != 'push' || startsWith(github.ref, 'refs/tags/') || !startsWith(github.event.head_commit.message, 'chore(k8s): update image tag') }}"
     runs-on: ubuntu-latest
     outputs:
       image_tag: ${{ steps.tag.outputs.k8s_tag }}
