@@ -83,17 +83,17 @@ padrão (`ingress.enabled=true` + `ingress.hosts[0].host`).
 
 ## Vercel
 
-O projeto está preparado para deploy na Vercel com integração Git (Previews automáticos em PRs/branches e Production na `main`), usando `vercel.json` e `api/index.js`:
+A aplicação está publicada em produção em <https://map-of-indigenous-peoples.vercel.app>, com pipeline automatizada de **Preview** (a cada PR/branch) e **Production** (na `main`), configurada via `vercel.json` e `api/index.js`:
 
-1. Conecte o repositório na Vercel (Production Branch: `main`).
-2. Configure a variável `REFRESH_SECRET` em **Settings → Environment Variables** para **Production** e **Preview** (obrigatória para liberar `POST /api/atualizar`; sem ela, o endpoint responde `503`).
-3. *(Opcional)* Se usar **Deployment Protection** nos previews ou deploys em espera, crie um **Protection Bypass for Automation** na Vercel e salve como secret `VERCEL_AUTOMATION_BYPASS_SECRET` no GitHub.
-4. Em **Settings → Build and Deployment → Deployment Checks**, ative os checks `CI / check` (`.github/workflows/ci.yml`) e `Vercel Smoke / smoke` (`.github/workflows/vercel-smoke.yml`), além de Branch Protection na `main`.
+- **Variáveis e proteção:** `REFRESH_SECRET` configurada em **Production** e **Preview** na Vercel para autenticar `POST /api/atualizar` (sem ela, o endpoint falha fechado com `503`).
+- **Bypass de automação:** `VERCEL_AUTOMATION_BYPASS_SECRET` cadastrado nos secrets do GitHub Actions para permitir que o smoke test acesse deployments protegidos por Vercel Authentication.
+- **Deployment Checks (Production Blocking):** `check` (`.github/workflows/ci.yml` — `typecheck`, `test` e `build`) e `smoke` (`.github/workflows/vercel-smoke.yml` — validação de `/`, `/api/health`, `/api/territorios` e bloqueio de `/api/atualizar` sem token).
+- **Branch Protection (`main`):** exige Pull Request e aprovação do status check `check` antes do merge.
 
 Para forçar a atualização dos dados em produção:
 
 ```bash
-curl -X POST -H "Authorization: Bearer $REFRESH_SECRET" https://<seu-dominio>/api/atualizar
+curl -X POST -H "Authorization: Bearer $REFRESH_SECRET" https://map-of-indigenous-peoples.vercel.app/api/atualizar
 ```
 
 ## Limitações
