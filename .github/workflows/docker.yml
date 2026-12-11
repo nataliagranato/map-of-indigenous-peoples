@@ -12,7 +12,10 @@ permissions:
 
 jobs:
   build:
+    if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/') || !startsWith(github.event.head_commit.message, 'chore(k8s): update image tag')
     runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.tag.outputs.k8s_tag }}
     steps:
       - uses: actions/checkout@v4
 
@@ -27,7 +30,15 @@ jobs:
 
       - name: Tag pelo commit
         id: tag
-        run: echo "short=${GITHUB_SHA::5}" >> "$GITHUB_OUTPUT"
+        run: |
+          SHORT="${GITHUB_SHA::5}"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            K8S_TAG="${GITHUB_REF_NAME#v}"
+          else
+            K8S_TAG="${SHORT}"
+          fi
+          echo "short=${SHORT}" >> "$GITHUB_OUTPUT"
+          echo "k8s_tag=${K8S_TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Metadados
         id: meta
@@ -51,3 +62,80 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  update-k8s:
+    needs: build
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.AUTO_PR_TOKEN || github.token }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Atualizar tag nos manifestos Kubernetes e Helm
+        id: update
+        env:
+          IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+        run: |
+          node scripts/update-k8s-image.js "${IMAGE_TAG}"
+          if [ -n "$(git status --porcelain kubernetes/charts/terras/values.yaml kubernetes/manifestos/04-deployment.yaml)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Abrir PR com aprovação automática e automerge
+        if: steps.update.outputs.changed == 'true'
+        env:
+          PR_TOKEN: ${{ secrets.AUTO_PR_TOKEN || github.token }}
+          APPROVE_TOKEN: ${{ github.token }}
+          HAS_AUTO_PR_TOKEN: ${{ secrets.AUTO_PR_TOKEN != '' }}
+          IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+        run: |
+          BRANCH="chore/k8s-image-${IMAGE_TAG}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "${BRANCH}"
+          git add kubernetes/charts/terras/values.yaml kubernetes/manifestos/04-deployment.yaml
+          git commit -m "chore(k8s): update image tag to ${IMAGE_TAG}"
+          git push --force-with-lease origin "${BRANCH}"
+
+          BODY=$(cat <<EOF
+          Atualiza automaticamente a tag da imagem Docker para \`${IMAGE_TAG}\` após o build e push no Docker Hub:
+
+          - \`kubernetes/charts/terras/values.yaml\` (\`image.tag\`)
+          - \`kubernetes/manifestos/04-deployment.yaml\` (\`spec.template.spec.containers[0].image\`)
+          EOF
+          )
+
+          export GH_TOKEN="${PR_TOKEN}"
+          if gh pr view "${BRANCH}" --json url -q .url >/dev/null 2>&1; then
+            PR_URL=$(gh pr view "${BRANCH}" --json url -q .url)
+            gh pr edit "${PR_URL}" --title "chore(k8s): update image tag to ${IMAGE_TAG}" --body "${BODY}"
+          else
+            PR_URL=$(gh pr create \
+              --base main \
+              --head "${BRANCH}" \
+              --title "chore(k8s): update image tag to ${IMAGE_TAG}" \
+              --body "${BODY}")
+          fi
+
+          if [ "${HAS_AUTO_PR_TOKEN}" = "true" ]; then
+            GH_TOKEN="${APPROVE_TOKEN}" gh pr review "${PR_URL}" --approve \
+              --body "Aprovação automática após build e push da imagem Docker \`${IMAGE_TAG}\`." || true
+          else
+            GH_TOKEN="${APPROVE_TOKEN}" gh workflow run ci.yml --ref "${BRANCH}" || true
+            GH_TOKEN="${APPROVE_TOKEN}" gh workflow run helm.yml --ref "${BRANCH}" || true
+          fi
+
+          GH_TOKEN="${PR_TOKEN}" gh pr merge "${PR_URL}" --auto --squash --delete-branch \
+            || GH_TOKEN="${PR_TOKEN}" gh pr merge "${PR_URL}" --squash --delete-branch
