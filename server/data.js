@@ -1,5 +1,6 @@
 import https from "node:https";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
@@ -13,7 +14,11 @@ import {
 } from "./geo.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const CACHE_DIR = path.join(__dirname, ".cache");
+const CACHE_DIR =
+  process.env.CACHE_DIR ||
+  (process.env.VERCEL
+    ? path.join(os.tmpdir(), "terras-cache")
+    : path.join(__dirname, ".cache"));
 const CACHE_FILE = path.join(CACHE_DIR, "territorios.json");
 const BIOMA_FILE = path.join(CACHE_DIR, "biomas.json");
 const SEED_FILE = path.join(__dirname, "seed", "territorios.json.gz");
@@ -288,7 +293,7 @@ async function refresh() {
   return refreshing;
 }
 
-export async function loadDataset({ force = false } = {}) {
+export async function loadDataset({ force = false, onBackgroundRefresh } = {}) {
   if (memory && isFresh(memory) && !force) {
     return { ...memory, source: "memory" };
   }
@@ -300,14 +305,20 @@ export async function loadDataset({ force = false } = {}) {
       return { ...cached, source: "disk" };
     }
     memory = cached;
-    refresh().catch((error) => console.warn("Atualização falhou:", error.message));
+    const task = refresh().catch((error) =>
+      console.warn("Atualização falhou:", error.message)
+    );
+    onBackgroundRefresh?.(task);
     return { ...cached, source: "disk" };
   }
 
   const seed = loadSeed();
   if (seed?.features?.length && !force) {
     memory = seed;
-    refresh().catch((error) => console.warn("Atualização falhou:", error.message));
+    const task = refresh().catch((error) =>
+      console.warn("Atualização falhou:", error.message)
+    );
+    onBackgroundRefresh?.(task);
     return { ...seed, source: "seed" };
   }
 

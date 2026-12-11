@@ -1,0 +1,73 @@
+name: Vercel Smoke
+
+on:
+  repository_dispatch:
+    types: [vercel.deployment.ready]
+
+permissions:
+  actions: read
+  contents: read
+  statuses: write
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: vercel/repository-dispatch/actions/status@v1
+
+      - name: Smoke test na URL da Vercel
+        env:
+          BASE_URL: ${{ github.event.client_payload.url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          node -e '
+            const base = (process.env.BASE_URL || "").replace(/\/+$/, "");
+            if (!base) throw new Error("BASE_URL ausente");
+            const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+            const headers = bypass ? { "x-vercel-protection-bypass": bypass } : {};
+
+            async function main() {
+              const home = await fetch(`${base}/`, { headers });
+              const html = await home.text();
+              if (home.status !== 200 || !html.includes("<title>Terras")) {
+                throw new Error(`GET / falhou: status=${home.status}`);
+              }
+
+              const health = await fetch(`${base}/api/health`, { headers });
+              const healthJson = await health.json();
+              if (health.status !== 200 || healthJson.status !== "ok") {
+                throw new Error(`GET /api/health falhou: status=${health.status}`);
+              }
+
+              const data = await fetch(`${base}/api/territorios`, { headers });
+              const dataJson = await data.json();
+              if (
+                data.status !== 200 ||
+                !Array.isArray(dataJson.features) ||
+                dataJson.features.length < 100
+              ) {
+                throw new Error(
+                  `GET /api/territorios falhou: status=${data.status}, features=${dataJson.features?.length}`
+                );
+              }
+
+              const refresh = await fetch(`${base}/api/atualizar`, {
+                method: "POST",
+                headers,
+              });
+              if (![401, 503].includes(refresh.status)) {
+                throw new Error(
+                  `POST /api/atualizar sem token deveria retornar 401 ou 503, retornou ${refresh.status}`
+                );
+              }
+
+              console.log(
+                `Smoke OK em ${base} (${dataJson.features.length} territórios, source=${dataJson.source})`
+              );
+            }
+
+            main().catch((err) => {
+              console.error(err);
+              process.exit(1);
+            });
+          '
