@@ -111,7 +111,7 @@ As releases são automatizadas por tags SemVer (`v*.*.*`):
 
 O push da tag dispara:
 - **Release** ([.github/workflows/release.yml](.github/workflows/release.yml)): executa `typecheck`, `test`, `build` e `helm lint`, gera release notes categorizadas via [.github/release.yml](.github/release.yml), cria a GitHub Release e anexa `terras-1.1.0.tgz` + `SHA256SUMS.txt`.
-- **Docker** ([.github/workflows/docker.yml](.github/workflows/docker.yml)): publica a imagem com tags SemVer (`1.1.0`, `1.1`, `1`) além da tag curta do commit e, após o push no Docker Hub (tanto na `main` quanto em tags `v*`), abre um PR com automerge atualizando [values.yaml](kubernetes/charts/terras/values.yaml) (`image.tag`) e [04-deployment.yaml](kubernetes/manifestos/04-deployment.yaml) (`image`). Se você exigir revisões obrigatórias na `main`, cadastre o secret opcional `AUTO_PR_TOKEN` (PAT com escopo `repo` + `workflow`) para aprovação automática cruzada.
+- **Docker** ([.github/workflows/docker.yml](.github/workflows/docker.yml)): publica a imagem com tags SemVer (`1.1.0`, `1.1`, `1`) além da tag curta do commit e, após o push no Docker Hub (tanto na `main` quanto em tags `v*`), abre um PR com automerge atualizando [values.yaml](kubernetes/charts/terras/values.yaml) (`image.tag`), [04-deployment.yaml](kubernetes/manifestos/04-deployment.yaml) (`image`) e [docker-compose.yml](docker-compose.yml) (`services.terras.image`). Se você exigir revisões obrigatórias na `main`, cadastre o secret opcional `AUTO_PR_TOKEN` (PAT com escopo `repo` + `workflow`) para aprovação automática cruzada.
 
 ## Limitações
 

@@ -61,7 +61,7 @@ function updateValuesYaml(filePath, tag) {
   return true;
 }
 
-function updateDeploymentManifest(filePath, tag) {
+function updateImageReference(filePath, tag) {
   const raw = fs.readFileSync(filePath, "utf8");
   const pattern = new RegExp(
     `^(\\s*image:\\s*)${IMAGE_REPO}(?::[^\\s#]+)?(\\s*(?:#.*)?)$`,
@@ -79,20 +79,25 @@ function updateDeploymentManifest(filePath, tag) {
 }
 
 /**
- * Atualiza a tag da imagem Docker no values.yaml do chart Helm e no manifesto
- * 04-deployment.yaml, retornando apenas os arquivos efetivamente modificados.
+ * Atualiza a tag da imagem Docker no values.yaml do chart Helm, no manifesto
+ * 04-deployment.yaml e no docker-compose.yml, retornando apenas os arquivos
+ * efetivamente modificados.
  */
 export function updateK8sImageTag(rootDir, rawTag) {
   const tag = validateTag(rawTag);
   const valuesRel = "kubernetes/charts/terras/values.yaml";
   const deployRel = "kubernetes/manifestos/04-deployment.yaml";
+  const composeRel = "docker-compose.yml";
 
   const updated = [];
   if (updateValuesYaml(path.join(rootDir, valuesRel), tag)) {
     updated.push(valuesRel);
   }
-  if (updateDeploymentManifest(path.join(rootDir, deployRel), tag)) {
+  if (updateImageReference(path.join(rootDir, deployRel), tag)) {
     updated.push(deployRel);
+  }
+  if (updateImageReference(path.join(rootDir, composeRel), tag)) {
+    updated.push(composeRel);
   }
   return { tag, updated };
 }
