@@ -1,0 +1,26 @@
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+  categories:
+    - title: Novidades
+      labels:
+        - feat
+        - enhancement
+    - title: Correções
+      labels:
+        - fix
+        - bug
+    - title: Infraestrutura, Docker & Helm
+      labels:
+        - ci
+        - infra
+        - docker
+        - helm
+    - title: Documentação
+      labels:
+        - docs
+        - documentation
+    - title: Outras mudanças
+      labels:
+        - "*"
