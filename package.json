@@ -12,6 +12,7 @@
     "seed": "node server/build-seed.js"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "@vercel/functions": "^4.0.0",
     "compression": "^1.8.1",
     "express": "^5.1.0",
