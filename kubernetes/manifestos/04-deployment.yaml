@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: terras
-          image: nataliagranato/map-of-indigenous-peoples:57ff3
+          image: nataliagranato/map-of-indigenous-peoples:256de
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
