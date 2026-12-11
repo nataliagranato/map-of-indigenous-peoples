@@ -4,7 +4,7 @@ replicaCount: 1
 
 image:
   repository: nataliagranato/map-of-indigenous-peoples
-  tag: latest
+  tag: 57ff3
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
