@@ -82,7 +82,7 @@ test("validateTag aceita tags Docker válidas e rejeita entradas inválidas", ()
   }
 });
 
-test("updateK8sImageTag atualiza values.yaml e 04-deployment.yaml de forma idempotente", () => {
+test("updateK8sImageTag atualiza values.yaml, 04-deployment.yaml e docker-compose.yml de forma idempotente", () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "terras-k8s-"));
   try {
     const chartDir = path.join(tmpDir, "kubernetes", "charts", "terras");
@@ -112,12 +112,25 @@ test("updateK8sImageTag atualiza values.yaml e 04-deployment.yaml de forma idemp
         "",
       ].join("\r\n")
     );
+    fs.writeFileSync(
+      path.join(tmpDir, "docker-compose.yml"),
+      [
+        "services:",
+        "  terras:",
+        "    build: .",
+        "    image: nataliagranato/map-of-indigenous-peoples:latest",
+        "    ports:",
+        '      - "${HOST_PORT:-8787}:8787"',
+        "",
+      ].join("\r\n")
+    );
 
     const first = updateK8sImageTag(tmpDir, "51c72");
     assert.equal(first.tag, "51c72");
     assert.deepEqual(first.updated, [
       "kubernetes/charts/terras/values.yaml",
       "kubernetes/manifestos/04-deployment.yaml",
+      "docker-compose.yml",
     ]);
 
     const values = fs.readFileSync(path.join(chartDir, "values.yaml"), "utf8");
@@ -125,10 +138,18 @@ test("updateK8sImageTag atualiza values.yaml e 04-deployment.yaml de forma idemp
       path.join(manifestDir, "04-deployment.yaml"),
       "utf8"
     );
+    const compose = fs.readFileSync(
+      path.join(tmpDir, "docker-compose.yml"),
+      "utf8"
+    );
     assert.match(values, /^  tag: 51c72$/m);
     assert.match(
       deploy,
       /^          image: nataliagranato\/map-of-indigenous-peoples:51c72\r\n/m
+    );
+    assert.match(
+      compose,
+      /^    image: nataliagranato\/map-of-indigenous-peoples:51c72\r\n/m
     );
 
     const second = updateK8sImageTag(tmpDir, "51c72");

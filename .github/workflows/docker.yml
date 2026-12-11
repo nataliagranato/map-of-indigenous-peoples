@@ -81,13 +81,13 @@ jobs:
         with:
           node-version: 24
 
-      - name: Atualizar tag nos manifestos Kubernetes e Helm
+      - name: Atualizar tag nos manifestos Kubernetes, Helm e docker-compose
         id: update
         env:
           IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
         run: |
           node scripts/update-k8s-image.js "${IMAGE_TAG}"
-          if [ -n "$(git status --porcelain kubernetes/charts/terras/values.yaml kubernetes/manifestos/04-deployment.yaml)" ]; then
+          if [ -n "$(git status --porcelain kubernetes/charts/terras/values.yaml kubernetes/manifestos/04-deployment.yaml docker-compose.yml)" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -105,7 +105,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "${BRANCH}"
-          git add kubernetes/charts/terras/values.yaml kubernetes/manifestos/04-deployment.yaml
+          git add kubernetes/charts/terras/values.yaml kubernetes/manifestos/04-deployment.yaml docker-compose.yml
           git commit -m "chore(k8s): update image tag to ${IMAGE_TAG}"
           git push --force-with-lease origin "${BRANCH}"
 
@@ -114,6 +114,7 @@ jobs:
 
           - \`kubernetes/charts/terras/values.yaml\` (\`image.tag\`)
           - \`kubernetes/manifestos/04-deployment.yaml\` (\`spec.template.spec.containers[0].image\`)
+          - \`docker-compose.yml\` (\`services.terras.image\`)
           EOF
           )
 
