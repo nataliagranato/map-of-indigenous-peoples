@@ -96,6 +96,23 @@ Para forçar a atualização dos dados em produção:
 curl -X POST -H "Authorization: Bearer $REFRESH_SECRET" https://map-of-indigenous-peoples.vercel.app/api/atualizar
 ```
 
+## Releases
+
+As releases são automatizadas por tags SemVer (`v*.*.*`):
+
+1. **Preparar a versão:** rode localmente `npm run release:bump -- 1.1.0` (atualiza `package.json`, `package-lock.json` e `kubernetes/charts/terras/Chart.yaml`) e abra um PR para `main`, ou execute o workflow manual **Prepare Release** na aba **Actions** do GitHub *(requer habilitar **Allow GitHub Actions to create and approve pull requests** em **Settings → Actions → General**)*.
+2. **Publicar a tag:** após o merge do PR na `main`, crie e envie a tag:
+
+   ```bash
+   git checkout main && git pull
+   git tag -a v1.1.0 -m "Release v1.1.0"
+   git push origin v1.1.0
+   ```
+
+O push da tag dispara:
+- **Release** ([.github/workflows/release.yml](.github/workflows/release.yml)): executa `typecheck`, `test`, `build` e `helm lint`, gera release notes categorizadas via [.github/release.yml](.github/release.yml), cria a GitHub Release e anexa `terras-1.1.0.tgz` + `SHA256SUMS.txt`.
+- **Docker** ([.github/workflows/docker.yml](.github/workflows/docker.yml)): publica a imagem com tags SemVer (`1.1.0`, `1.1`, `1`) além da tag curta do commit.
+
 ## Limitações
 
 As geometrias são simplificadas para visualização. **Limites aproximados — não

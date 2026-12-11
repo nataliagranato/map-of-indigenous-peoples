@@ -1,0 +1,86 @@
+name: Prepare Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versão SemVer da release (ex.: 1.1.0 ou 1.1.0-rc.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Atualizar versão nos arquivos do projeto
+        id: bump
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          node scripts/bump-version.js "${INPUT_VERSION}"
+          VERSION=$(node -e "import('node:fs').then(fs => console.log(JSON.parse(fs.readFileSync('package.json', 'utf8')).version))")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+      - name: Criar branch e abrir Pull Request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          BRANCH="release/v${VERSION}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "${BRANCH}"
+          git add package.json package-lock.json kubernetes/charts/terras/Chart.yaml
+
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração de versão encontrada para ${VERSION}."
+            exit 0
+          fi
+
+          git commit -m "chore(release): prepare v${VERSION}"
+          git push --force-with-lease origin "${BRANCH}"
+
+          BODY=$(cat <<EOF
+          Atualiza a versão da aplicação e do chart Helm para **v${VERSION}**:
+
+          - \`package.json\` (\`version\`)
+          - \`package-lock.json\` (\`version\` e \`packages[""].version\`)
+          - \`kubernetes/charts/terras/Chart.yaml\` (\`version\` e \`appVersion\`)
+
+          ## Próximo passo após o merge
+          \`\`\`bash
+          git checkout main && git pull
+          git tag -a "v${VERSION}" -m "Release v${VERSION}"
+          git push origin "v${VERSION}"
+          \`\`\`
+          Isso dispara automaticamente a criação da GitHub Release (com o pacote Helm \`.tgz\`) e a publicação das tags SemVer no Docker Hub.
+          EOF
+          )
+
+          if gh pr view "${BRANCH}" >/dev/null 2>&1; then
+            gh pr edit "${BRANCH}" --title "chore(release): prepare v${VERSION}" --body "${BODY}"
+          else
+            gh pr create \
+              --base main \
+              --head "${BRANCH}" \
+              --title "chore(release): prepare v${VERSION}" \
+              --body "${BODY}"
+          fi
