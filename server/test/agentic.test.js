@@ -21,6 +21,20 @@ test("llms.txt tem H1 e links, como o Lighthouse exige", () => {
   assert.ok(content.length >= 50);
 });
 
+test("sitemap.xml é válido e o robots.txt aponta para ele", () => {
+  const sitemap = fs.readFileSync(path.join(publicDir, "sitemap.xml"), "utf8");
+  const canonical = fs
+    .readFileSync(path.join(publicDir, "..", "index.html"), "utf8")
+    .match(/<link rel="canonical" href="([^"]+)"/)[1];
+
+  assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
+  assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  assert.ok(sitemap.includes(`<loc>${canonical}</loc>`), "o sitemap precisa listar a URL canônica");
+
+  const robots = fs.readFileSync(path.join(publicDir, "robots.txt"), "utf8");
+  assert.ok(robots.includes("Sitemap: https://terras.nataliagranato.xyz/sitemap.xml"));
+});
+
 test("ard.json é um manifesto ARD com entries completas", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(publicDir, "ard.json"), "utf8"));
   assert.ok(Array.isArray(manifest.entries) && manifest.entries.length > 0);
