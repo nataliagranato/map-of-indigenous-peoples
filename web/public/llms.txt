@@ -1,0 +1,21 @@
+# Terras — Territórios Indígenas do Brasil
+
+> Explorador dos territórios indígenas reconhecidos pela FUNAI, com a população residente do Censo 2022 (IBGE) quando disponível. Mapa interativo em português e uma API pública somente leitura em GeoJSON.
+
+## Páginas
+
+- [Mapa interativo](https://terras.nataliagranato.xyz/): polígonos simplificados das terras indígenas, com busca por nome do território ou povo e filtros por estado, bioma e situação fundiária.
+- [Sobre os dados](https://terras.nataliagranato.xyz/): cada território abre um resumo com povos, municípios, superfície, população residente, população indígena e coordenação regional.
+
+## API
+
+- [Territórios](https://terras.nataliagranato.xyz/api/territorios): GeoJSON com `updatedAt`, `source` e `features`. Cada `feature.properties` traz `id`, `nome`, `povos`, `uf`, `municipio`, `areaHa`, `fase`, `modalidade`, `cr`, `populacao`, `populacaoIndigena` e `bioma`. Sem chave; cache público de 30 segundos a 1 dia.
+- [Saúde do serviço](https://terras.nataliagranato.xyz/api/health): estado da base em uso, contagem de territórios e data da última atualização.
+
+## Fontes e limites
+
+- Poligonais: FUNAI, GeoServer, camada `Funai:tis_poligonais`.
+- População: IBGE, Censo 2022, SIDRA tabela 9719, nível de Terra Indígena.
+- Biomas: IBGE, CREN, camada `CREN:lm_bioma_250`.
+- As geometrias são simplificadas para visualização. Os limites são aproximados e não substituem a demarcação oficial.
+- Ausência de dado populacional significa que não há correspondência na tabela do Censo, não que a terra seja desocupada.

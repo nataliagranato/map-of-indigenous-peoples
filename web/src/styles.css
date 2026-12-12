@@ -1,3 +1,26 @@
+/* Fontes servidas do próprio domínio: evita duas requisições bloqueantes de terceiros. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/fraunces-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   color-scheme: light;
   --bg: #f8faf7;
@@ -6,7 +29,7 @@
   --cream: #f5f6ec;
   --ink: #2f4a41;
   --ink-2: #3c584f;
-  --muted: #6b7c74;
+  --muted: #5a6a63; /* AA: 4.87:1 sobre --cream, 5.44:1 sobre --bg */
   --line: #dbe5df;
   --accent: #eef8ab;
   --white: #ffffff;
@@ -216,7 +239,7 @@ a {
 }
 
 .search input::placeholder {
-  color: #879790;
+  color: var(--muted);
 }
 
 .selects {
@@ -485,7 +508,7 @@ a {
 
 .panel__footer small {
   font-size: 10px;
-  color: #8a9a92;
+  color: var(--muted);
 }
 
 /* ---------- Mapa ---------- */
@@ -576,7 +599,7 @@ a {
 .map-legend small {
   font-size: 9.5px;
   font-weight: 400;
-  color: #7d8d85;
+  color: var(--muted);
 }
 
 /* ---------- Mobile ---------- */
@@ -898,6 +921,12 @@ a {
   height: 100dvh;
   padding: 24px;
   text-align: center;
+}
+
+/* O mesmo aviso dentro da coluna do painel, com o mapa já carregando ao lado. */
+.status--inline {
+  height: 100%;
+  min-height: 0;
 }
 
 .status__mark {

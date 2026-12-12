@@ -80,7 +80,7 @@ export default function Panel({
         </header>
       )}
 
-      <div className="panel__scroll">
+      <main className="panel__scroll">
         {!compact && (
           <section className="hero">
             <p className="eyebrow">Mapa dos povos indígenas do Brasil</p>
@@ -262,7 +262,7 @@ export default function Panel({
             <small>Limites aproximados — não substituem a demarcação oficial.</small>
           </footer>
         )}
-      </div>
+      </main>
     </div>
   );
 }

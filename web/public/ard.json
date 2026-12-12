@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:terras.nataliagranato.xyz:territorios",
+      "displayName": "Terras — API de territórios indígenas",
+      "type": "application/geo+json",
+      "url": "https://terras.nataliagranato.xyz/api/territorios",
+      "description": "GeoJSON somente leitura com as terras indígenas reconhecidas pela FUNAI, população residente do Censo 2022 (IBGE) e bioma de cada território.",
+      "representativeQueries": [
+        "Quais territórios indígenas existem na Amazônia?",
+        "Qual é a população da Terra Indígena Yanomami no Censo 2022?",
+        "Quais terras indígenas estão em situação declarada na Bahia?"
+      ],
+      "capabilities": ["TerritoriosGeoJSON"],
+      "tags": ["terras-indigenas", "funai", "ibge", "geojson", "brasil"]
+    }
+  ]
+}

@@ -156,6 +156,18 @@ export default function App() {
     else setSheet("full");
   };
 
+  // O mapa monta junto com o app: os tiles da LCP começam a baixar em paralelo
+  // com o JSON, em vez de esperar por ele.
+  const boot = (
+    <main className="status status--inline">
+      <span className="status__mark" aria-hidden="true">
+        ◒
+      </span>
+      <h1>Terras</h1>
+      <p>Carregando territórios da Funai e do Censo 2022…</p>
+    </main>
+  );
+
   const panel = (
     <Panel
       all={features}
@@ -190,18 +202,6 @@ export default function App() {
         <button type="button" onClick={() => setAttempt((value) => value + 1)}>
           Tentar novamente
         </button>
-      </main>
-    );
-  }
-
-  if (!data) {
-    return (
-      <main className="status">
-        <span className="status__mark" aria-hidden="true">
-          ◒
-        </span>
-        <h1>Terras</h1>
-        <p>Carregando territórios da Funai e do Censo 2022…</p>
       </main>
     );
   }
@@ -261,24 +261,28 @@ export default function App() {
               <div>
                 <h2>Encontre um território</h2>
                 <p>
-                  {filtered.length.toLocaleString("pt-BR")} territórios · Funai
+                  {data
+                    ? `${filtered.length.toLocaleString("pt-BR")} territórios · Funai`
+                    : "Carregando territórios da Funai…"}
                 </p>
               </div>
-              <button
-                type="button"
-                className="sheet__see"
-                onClick={() => setSheet("full")}
-              >
-                Ver {filtered.length.toLocaleString("pt-BR")}
-              </button>
+              {data && (
+                <button
+                  type="button"
+                  className="sheet__see"
+                  onClick={() => setSheet("full")}
+                >
+                  Ver {filtered.length.toLocaleString("pt-BR")}
+                </button>
+              )}
             </div>
 
-            <div className="sheet__body">{panel}</div>
+            <div className="sheet__body">{data ? panel : boot}</div>
           </section>
         </div>
       ) : (
         <div className="desktop">
-          {panel}
+          {data ? panel : boot}
           <MapView
             territorios={filtered}
             selectedId={selectedId}

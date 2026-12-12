@@ -33,6 +33,9 @@ export default function MapView({ territorios, selectedId, onSelect }: Props) {
       minZoom: 3,
       maxZoom: 16,
       worldCopyJump: true,
+      // Canvas em vez de SVG: 667 polígonos viram um canvas só, sem 667 nós no
+      // DOM (o relatório apontou 1.819 elementos, 667 deles em <g>).
+      preferCanvas: true,
     });
     light.current = L.tileLayer(LIGHT, {
       attribution:
