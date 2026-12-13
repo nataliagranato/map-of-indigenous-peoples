@@ -1,7 +1,7 @@
 services:
   terras:
     build: .
-    image: nataliagranato/map-of-indigenous-peoples:1a9d3
+    image: nataliagranato/map-of-indigenous-peoples:19445
     ports:
       - "${HOST_PORT:-8787}:8787"
     environment:
